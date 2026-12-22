@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -7,6 +7,16 @@ export interface AccountBalance {
   reserved: Prisma.Decimal;
   available: Prisma.Decimal;
 }
+
+export type LedgerTransaction = Prisma.TransactionGetPayload<{
+  include: {
+    children: {
+      select: {
+        status: true;
+      };
+    };
+  };
+}>;
 
 @Injectable()
 export class LedgerService {
@@ -26,6 +36,13 @@ export class LedgerService {
       },
     });
 
+    return this.calculateBalance(accountId, transactions);
+  }
+
+  calculateBalance(
+    accountId: number,
+    transactions: readonly LedgerTransaction[],
+  ): AccountBalance {
     let balance = new Prisma.Decimal(0);
     let reserved = new Prisma.Decimal(0);
 

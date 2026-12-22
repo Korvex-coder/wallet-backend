@@ -11,6 +11,21 @@ interface MonthlyAccumulator {
   count: number;
 }
 
+interface StatsAccount {
+  id: number;
+  currency: string;
+}
+
+type StatsTransaction = Prisma.TransactionGetPayload<{
+  select: {
+    accountFromId: true;
+    accountToId: true;
+    amount: true;
+    status: true;
+    createdAt: true;
+  };
+}>;
+
 @Injectable()
 export class MonthlyStatsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -24,10 +39,6 @@ export class MonthlyStatsService {
       },
     });
 
-    const accountMap = new Map(
-      accounts.map((account) => [account.id, account.currency]),
-    );
-
     const accountIds = accounts.map((account) => account.id);
 
     const transactions = await this.prisma.transaction.findMany({
@@ -40,9 +51,24 @@ export class MonthlyStatsService {
       },
     });
 
+    return this.calculateMonthlyStats(accounts, transactions);
+  }
+
+  calculateMonthlyStats(
+    accounts: readonly StatsAccount[],
+    transactions: readonly StatsTransaction[],
+  ): MonthlyStatsModel[] {
+    const accountMap = new Map(
+      accounts.map((account) => [account.id, account.currency]),
+    );
+
     const stats = new Map<string, MonthlyAccumulator>();
 
     for (const transaction of transactions) {
+      if (transaction.status !== 'COMPLETED') {
+        continue;
+      }
+
       const fromCurrency = accountMap.get(transaction.accountFromId ?? -1);
 
       const toCurrency = accountMap.get(transaction.accountToId ?? -1);
