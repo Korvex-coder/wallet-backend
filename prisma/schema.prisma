@@ -12,6 +12,7 @@ model User {
   name     String
   accounts Account[]
 
+  @@index([name])
   @@map("users")
 }
 
@@ -23,6 +24,7 @@ model Account {
   outgoing Transaction[] @relation("from")
   incoming Transaction[] @relation("to")
 
+  @@index([userId])
   @@map("accounts")
 }
 
@@ -39,6 +41,9 @@ model Transaction {
   parent        Transaction?      @relation("parent", fields: [parentId], references: [id])
   children      Transaction[]     @relation("parent")
 
+  @@index([accountFromId])
+  @@index([accountToId])
+  @@index([parentId])
   @@map("transactions")
 }
 
