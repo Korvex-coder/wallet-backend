@@ -14,7 +14,8 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "eslint \"src/**/*.ts\" prisma.config.ts --fix"
+    "lint": "eslint \"src/**/*.ts\" prisma.config.ts --fix",
+    "test": "npm run build && node dist/wallet/ledger-check.js"
   },
   "dependencies": {
     "@apollo/server": "^5.5.3",
