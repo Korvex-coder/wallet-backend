@@ -15,10 +15,10 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"src/**/*.ts\" prisma.config.ts --fix",
-    "test": "npm run build && node dist/wallet/ledger-check.js && node --test dist/wallet/mutations.test.js dist/wallet/monthly-stats.test.js dist/wallet/monthly-rules.test.js"
+    "test": "npm run build && node dist/wallet/ledger-check.js && node --test dist/wallet/mutations.test.js dist/wallet/monthly-stats.test.js dist/wallet/monthly-rules.test.js dist/graphql-error.formatter.test.js"
   },
   "dependencies": {
-    "@apollo/server": "^5.5.3",
+    "@apollo/server": "^5.5.5",
     "@as-integrations/express5": "^1.1.2",
     "@nestjs/apollo": "^14.2.2",
     "@nestjs/common": "^12.6.3",
