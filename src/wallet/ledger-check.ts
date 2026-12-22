@@ -1,10 +1,10 @@
 ﻿import 'dotenv/config';
 import assert from 'node:assert/strict';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { createTestPrisma } from '../testing/test-database.js';
 import { LedgerService } from './ledger.service.js';
 
 async function main(): Promise<void> {
-  const prisma = new PrismaService();
+  const prisma = await createTestPrisma();
   const ledger = new LedgerService(prisma);
 
   const expected = [
